@@ -48,14 +48,20 @@
   // it keeps that still in place, which is what a section with no footage yet
   // should look like.
   function fallBackToPoster(video) {
-    var poster = video.getAttribute('poster');
     var holder = video.closest('.panel, .stage');
-    if (!poster || !holder || holder.dataset.posterShown) return;
-    holder.dataset.posterShown = '1';
+    if (!holder || holder.dataset.fellBack) return;
+    holder.dataset.fellBack = '1';
+    video.style.display = 'none';
+
+    // A stack of pictures waiting behind this video is the better stand-in.
+    var slides = holder.querySelector('[data-slideshow]');
+    if (slides) { slides.hidden = false; startSlideshow(slides); return; }
+
+    var poster = video.getAttribute('poster');
+    if (!poster) return;
     holder.style.backgroundImage = 'url("' + poster + '")';
     holder.style.backgroundSize = 'cover';
     holder.style.backgroundPosition = 'center';
-    video.style.display = 'none';
   }
 
   /* --------------------------------------------------------- play / pause */
@@ -141,9 +147,17 @@
   // One picture fades into the next behind a stage. It runs only while the
   // section is on screen and the tab is in front: a crossfade nobody is looking
   // at is wasted work, and on a long page this one sits at the very bottom.
-  document.querySelectorAll('[data-slideshow]').forEach(function (box) {
+  function startSlideshow(box) {
+    if (box.dataset.running) return;
+    box.dataset.running = '1';
+
     var slides = [].slice.call(box.querySelectorAll('.stage-slide'));
     if (slides.length < 2) return;   // nothing to cross to
+
+    // The files are held back until something actually needs them.
+    slides.forEach(function (img) {
+      if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+    });
 
     var hold = parseInt(box.dataset.hold, 10) || 2000;
     var at = Math.max(0, slides.findIndex ? slides.findIndex(function (s) {
@@ -188,7 +202,10 @@
         else if (onScreen && !document.hidden) start();
       });
     }
-  });
+  }
+
+  // A stack that is not standing in for a video runs from the start.
+  document.querySelectorAll('[data-slideshow]:not([hidden])').forEach(startSlideshow);
 
   /* ------------------------------------------------------------ the glow */
   // The colour behind a phone shot is the clip itself, painted onto a canvas
