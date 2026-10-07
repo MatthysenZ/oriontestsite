@@ -303,10 +303,6 @@ p{margin:0 0 14px}
    screen with the words first, so the reader knows what they are looking at
    before the picture arrives; side by side once there is room for both. */
 .feature-portrait-in{
-  /* How wide the phone sits. Width governs on a narrow screen, height on a
-     wide one: taking the smaller of the two lets the shot grow on a desktop
-     without ever ending up taller than the screen it is being read on. */
-  --shot-w:clamp(220px,min(62vw,44svh),400px);
   display:grid;
   grid-template-columns:1fr;
   gap:clamp(30px,5vw,64px);
@@ -318,6 +314,10 @@ p{margin:0 0 14px}
   text-align:center;
 }
 .shot-stage{
+  /* How wide the phone sits. Width governs on a narrow screen, height on a
+     wide one: taking the smaller of the two lets the shot grow on a desktop
+     without ever ending up taller than the screen it is being read on. */
+  --shot-w:clamp(220px,min(62vw,44svh),400px);
   --shot-r:clamp(22px,2.6vw,34px);
   position:relative;
   display:flex;align-items:center;justify-content:center;
@@ -355,7 +355,7 @@ p{margin:0 0 14px}
 
 @media (min-width:860px){
   .feature-portrait-in{
-    grid-template-columns:1fr var(--shot-w);
+    grid-template-columns:1fr auto;
     align-items:center;
     justify-items:start;
     gap:clamp(44px,6vw,96px);
@@ -365,6 +365,32 @@ p{margin:0 0 14px}
      wide screen they move back to the left of the footage. */
   .feature-portrait[data-shot-left] .feature-head{order:2}
   .feature-portrait[data-shot-left] .panel-portrait{order:1}
+}
+
+/* A mode whose picture is a phone rather than a wide panel: the same shape as
+   the gameplay section, words beside the shot. Stacked on a narrow screen with
+   the words first, so the reader knows what they are looking at before the
+   picture arrives. */
+.mode-portrait .mode-in{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:clamp(30px,5vw,64px);
+  justify-items:center;
+}
+.mode-portrait .mode-head{margin:0;text-align:center}
+
+@media (min-width:860px){
+  .mode-portrait .mode-in{
+    grid-template-columns:1fr auto;
+    align-items:center;
+    justify-items:start;
+    gap:clamp(44px,6vw,96px);
+  }
+  .mode-portrait .mode-head{text-align:left}
+  /* The words come first in the source so they lead when stacked; on a wide
+     screen this puts the shot back on whichever side is asked for. */
+  .mode-portrait[data-shot-left] .mode-head{order:2}
+  .mode-portrait[data-shot-left] .shot-stage{order:1}
 }
 
 /* ------------------------------------------------------------------ rail */

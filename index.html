@@ -136,20 +136,27 @@
         </div>
       </article>
 
-      <article class="mode">
-        <div class="mode-head">
-          <div>
-            <p class="mode-label">Fragments</p>
-            <h2>A new challenge every day</h2>
+      <!-- Words beside a portrait clip, the same shape as the gameplay section.
+           data-shot-left on the article swaps the sides on a wide screen. -->
+      <article class="mode mode-portrait">
+        <div class="mode-in">
+          <div class="mode-head">
+            <div>
+              <p class="mode-label">Fragments</p>
+              <h2>A new challenge every day</h2>
+            </div>
+            <p class="dim">Three puzzles. One daily challenge. New for everyone, everywhere, refreshed at 00:00 GMT.</p>
           </div>
-          <p class="dim">Three puzzles. One daily challenge. New for everyone, everywhere, refreshed at 00:00 GMT.</p>
+          <div class="shot-stage">
+            <canvas class="shot-glow" width="72" height="156" aria-hidden="true"></canvas>
+            <figure class="panel panel-portrait">
+              <video data-lazy-video poster="assets/fragments.jpg"
+                     muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+                <source data-src="assets/fragments.mp4" type="video/mp4">
+              </video>
+            </figure>
+          </div>
         </div>
-        <figure class="panel">
-          <video data-lazy-video poster="assets/feature-1.jpg"
-                 muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-            <source data-src="assets/feature-1.mp4" type="video/mp4">
-          </video>
-        </figure>
       </article>
 
     </div>
