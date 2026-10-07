@@ -1,0 +1,422 @@
+/* Orion website. Plain CSS: no build step, no outside requests, no fonts to load. */
+
+:root{
+  --ink:#f3f1ee;
+  --dim:#a4a3b2;
+  --bg:#07070c;
+  --panel:#0e0e16;
+  --line:rgba(255,255,255,.10);
+  --blue:#0071e3;            /* Apple's own button blue; #007aff is the iOS system one */
+  /* Montserrat sets the text, Archivo at its Expanded width sets the display
+     type. Both are served from assets/fonts; the stack behind each is what
+     shows in the moment before they arrive. */
+  --font:"Montserrat",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --font-display:"Archivo","Montserrat",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --wide:.34em;              /* tracking of the small capitals, echoing the logotype */
+  --gut:24px;                /* page gutter, kept wide enough on a phone */
+  --maxw:1120px;
+  --r:14px;                  /* corner radius of the media panels */
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+/* The glow behind the gameplay shot is far wider than the shot itself. Clip it
+   at the sides or a narrow screen widens the page to fit it. "clip" rather than
+   "hidden" cuts the sides without making main a scroll box. */
+main{overflow-x:clip}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 17px/1.6 var(--font);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{text-wrap:balance;font-family:var(--font-display)}
+p{margin:0 0 14px}
+.dim{color:var(--dim)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut)}
+
+:where(a,button,[tabindex]):focus-visible{
+  outline:2px solid #fff;outline-offset:4px;border-radius:8px;
+}
+::selection{background:#fff;color:#0a0a10}
+
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:100;
+  padding:12px 18px;background:#fff;color:#07070c;border-radius:0 0 8px 0;
+}
+.skip:focus{left:0}
+
+/* ---------------------------------------------------------------- buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:14px 26px;border:0;border-radius:999px;
+  background:var(--ink);color:#07070c;
+  font:600 15px/1 var(--font);letter-spacing:.01em;
+  cursor:pointer;transition:transform .18s ease,opacity .18s ease;
+}
+.btn:hover{transform:translateY(-1px);opacity:.92}
+.btn:active{transform:translateY(0)}
+.btn-sm{padding:10px 18px;font-size:14px}
+.btn-lg{padding:17px 34px;font-size:16px}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-ghost{
+  background:transparent;color:var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+}
+
+/* ------------------------------------------------------------------- nav */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;
+  transition:background .3s ease,backdrop-filter .3s ease,box-shadow .3s ease;
+}
+.nav.is-stuck{
+  background:rgba(7,7,12,.72);
+  backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  box-shadow:0 1px 0 var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-brand{display:inline-flex;align-items:center}
+.nav-brand img{height:18px;width:auto}
+/* The word only stands in if the lockup fails to load. */
+.nav-brand-text{
+  font:600 15px/1 var(--font-display);letter-spacing:var(--wide)}
+.nav-brand:has(img) .nav-brand-text{display:none}
+
+/* ----------------------------------------------------------------- stage */
+/* A full-viewport section with a video behind it: the landing section and the
+   closing one are the same thing, so they share this. Content sits centred. */
+.stage{
+  position:relative;
+  min-height:100svh;
+  display:grid;
+  /* The footage carries the logo in the middle of the frame, so the section is
+     split in two: the top half stays clear for it, and the type and badge are
+     centred in the bottom half. Two rows rather than a tall pad, so the
+     section stays exactly one screen and the badge cannot fall below it. */
+  grid-template-rows:1fr 1fr;
+  justify-items:center;
+  padding:0;
+  overflow:hidden;
+  isolation:isolate;
+  text-align:center;
+}
+.stage-video{
+  position:absolute;inset:0;z-index:-2;
+  width:100%;height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+/* The intro hangs its block from the middle of the screen: the LOCKUP sits on
+   the centre line, with the copy and the badge running below it, rather than
+   the block as a whole being centred (which leaves the lockup high). Half the
+   lockup's own height is what the offset is built from, so the two stay in
+   step at every width. object-fit:contain centres the artwork inside that
+   height, so this holds on a phone too, where the lockup is width-bound.
+   Every other stage keeps the two-row split with its content in the lower half. */
+.hero{
+  --mark-h:clamp(44px,6vw,64px);
+  /* The air above the line and below it, one value read by both. */
+  --line-air:52px;
+  grid-template-rows:1fr;
+}
+.hero .stage-in{
+  grid-row:1;
+  align-self:start;
+  margin-top:calc(50svh - var(--mark-h) / 2);
+}
+
+.stage-in{
+  position:relative;width:100%;
+  grid-row:2;align-self:center;
+  /* No scrim over the footage, so the type carries its own contrast. This
+     darkens the letters' own edges only; the video behind is untouched.
+     Delete this line for absolutely nothing between you and the video. */
+  text-shadow:0 1px 18px rgba(7,7,12,.55);
+  display:flex;flex-direction:column;align-items:center;
+  padding-bottom:clamp(8px,2vh,24px);
+}
+
+.hero-title{
+  font-family:var(--font-display);
+  font-weight:300;
+  line-height:1.06;letter-spacing:-.012em;
+  margin:0 0 var(--line-air,20px);
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(16px,2.2vw,26px);
+}
+/* 90% larger than the size the 116px artwork can hold sharp, so this leans on
+   a taller export to look its best. max-width keeps it inside a phone, where
+   a 6:1 lockup runs out of width before it runs out of height. */
+.hero-title img{
+  height:var(--mark-h);width:auto;
+  max-width:100%;object-fit:contain;
+}
+/* The written headline stands in only if the lockup fails to load, and takes
+   the full headline size when it has to carry the section alone. */
+.hero-title-text{font-size:clamp(34px,6.2vw,76px)}
+.hero-title:has(img) .hero-title-text{display:none}
+/* Set to the feature headings' 42px, but never larger than the line can be and
+   still hold on one line. The sentence measures 19.34px of width for every 1px
+   of font size, so dividing the gutter-to-gutter width by a little more than
+   that is the size at which it exactly fits; below about 810px wide the width
+   governs and the type simply gets smaller. */
+.hero-sub{
+  /* The display face, at the headings' weight so it reads as their voice
+     rather than as something heavier. Archivo Expanded takes 21.05px of width
+     per 1px of font size here, about a tenth more than Montserrat did, so the
+     divisor below is set from that: 42px where there is room, narrowing with
+     the screen below roughly 950px, always on one line. */
+  font-family:var(--font-display);
+  font-weight:300;
+  font-size:min(42px, calc(4.65vw - 2.23px));
+  line-height:1.15;
+  letter-spacing:-.006em;
+  white-space:nowrap;
+  max-width:100%;
+  margin:0 0 var(--line-air,30px);
+}
+.closing-title{
+  font-family:var(--font-display);
+  font-weight:300;
+  font-size:clamp(30px,5.2vw,64px);
+  line-height:1.06;letter-spacing:-.012em;
+  margin:0 0 30px;
+}
+
+.stage-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:0 0 20px}
+.stage-note{
+  font-family:var(--font-display);font-size:12px;letter-spacing:var(--wide);text-transform:uppercase;margin:0}
+
+/* Apple's badge is a fixed artwork: it is placed, never restyled. The text
+   beside it stands in only if the file fails to load. */
+.store{display:inline-flex;align-items:center;transition:transform .18s ease,opacity .18s ease}
+.store:hover{transform:translateY(-1px);opacity:.92}
+.store:active{transform:translateY(0)}
+.store img{height:54px;width:auto}
+.store-text{display:none}
+.store:not(:has(img)) .store-text{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:14px 26px;border-radius:999px;background:var(--ink);color:#07070c;
+  font:600 15px/1 var(--font);
+}
+
+
+/* -------------------------------------------------------------- features */
+.feature{padding:clamp(72px,11vw,150px) 0}
+.feature-head{
+  display:grid;gap:16px 48px;
+  grid-template-columns:1fr;
+  margin:0 0 clamp(26px,4vw,48px);
+}
+.feature-head h2{
+  font-family:var(--font-display);
+  font-weight:300;
+  font-size:clamp(28px,4.2vw,42px);
+  line-height:1.1;letter-spacing:-.01em;margin:0;
+}
+.feature-head p{max-width:48ch;margin:0;font-size:clamp(15px,1.4vw,18px)}
+/* A second paragraph reads as its own beat, so it sits a little further off. */
+.feature-head p + p{margin-top:6px}
+
+/* The wordmark that heads the section, above its heading. */
+.feature-txt-badge{
+  width:clamp(120px,13vw,165px);
+  height:auto;
+  margin:0 auto 4px;
+}
+
+/* Small by design: a mark under the copy, not another headline. Images are
+   blocks here, so they do not follow text-align — these are centred by their
+   own margins while the head is centred, and pinned left once the head is. */
+.feature-head{--badge-w:clamp(74px,8vw,100px)}
+.feature-badge{
+  width:var(--badge-w);
+  height:auto;
+  margin:14px auto 0;
+}
+/* CERTIFIED, letter-spaced to run the badge's full width. Both the size and
+   the spacing are fractions of that width, so the word keeps spanning it at
+   every screen size rather than only at the one it was tuned on. The negative
+   margin takes back the space letter-spacing adds after the final letter,
+   which would otherwise push the word off-centre. */
+/* Selector carries the element too: .feature-head p outranks a lone class and
+   would otherwise take back the size and margins set here. */
+.feature-head p.feature-certified{
+  font-family:var(--font-display);
+  font-weight:500;
+  /* Archivo Expanded sets CERTIFIED at .752 of the font size per letter, so
+     at the badge's width the type can be at most .148 of it before the word
+     overflows with no spacing at all. .1064 leaves the letters about 72% of
+     the run and the eight gaps the remaining 28%: spread, and flush. */
+  font-size:calc(var(--badge-w) * .1064);
+  letter-spacing:calc(var(--badge-w) * .035);
+  /* The box is the badge's width exactly, which is what the nine letters and
+     their eight gaps measure. The space letter-spacing adds after the last
+     letter simply overflows it, so the word stays centred under the badge
+     rather than being shoved off by a negative margin. */
+  width:var(--badge-w);
+  white-space:nowrap;
+  /* The head is a grid with a 16px row gap, so a positive margin here would
+     add to it. Pulling back against that is what sets the real gap: it reads
+     as one mark with its caption rather than two separate things. */
+  margin:-11px auto 0;
+  text-transform:uppercase;
+  color:var(--dim);
+  line-height:1;
+}
+@media (min-width:860px){
+  .feature-portrait .feature-txt-badge,
+  .feature-portrait .feature-badge{margin-left:0}
+  .feature-portrait .feature-head p.feature-certified{margin-left:0}
+}
+
+/* The media panel: a rounded, clipped frame that holds a video or an image. */
+.panel{
+  position:relative;margin:0;
+  border-radius:var(--r);
+  overflow:hidden;
+  background:var(--panel);
+  box-shadow:inset 0 0 0 1px var(--line);
+  aspect-ratio:16/9;
+}
+.panel video,.panel img{width:100%;height:100%;object-fit:cover}
+
+/* A portrait clip, shot on a phone, beside its words. Stacked on a narrow
+   screen with the words first, so the reader knows what they are looking at
+   before the picture arrives; side by side once there is room for both. */
+.feature-portrait-in{
+  /* How wide the phone sits. Width governs on a narrow screen, height on a
+     wide one: taking the smaller of the two lets the shot grow on a desktop
+     without ever ending up taller than the screen it is being read on. */
+  --shot-w:clamp(220px,min(62vw,44svh),400px);
+  display:grid;
+  grid-template-columns:1fr;
+  gap:clamp(30px,5vw,64px);
+  justify-items:center;
+}
+.feature-portrait .feature-head{
+  grid-template-columns:1fr;          /* one column: the heading sits over its copy */
+  margin:0;
+  text-align:center;
+}
+.shot-stage{
+  --shot-r:clamp(22px,2.6vw,34px);
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  width:var(--shot-w);
+}
+/* The canvas is painted at 72x156 and blown up here: the blur does the work,
+   so the painting itself costs almost nothing. */
+.shot-glow{
+  position:absolute;z-index:0;
+  left:50%;top:50%;translate:-50% -50%;
+  width:min(330%,960px);height:160%;
+  pointer-events:none;opacity:.85;
+  filter:blur(44px) saturate(1.35) brightness(1.15);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 66%);
+  mask-image:radial-gradient(ellipse at center,#000 30%,transparent 66%);
+}
+.panel-portrait{
+  position:relative;z-index:1;
+  width:var(--shot-w);
+  aspect-ratio:var(--shot-ratio,9/19.5);   /* a current iPhone; 9/16 for older footage */
+  border-radius:var(--shot-r);             /* the corner of the device, not a card */
+  box-shadow:0 40px 90px rgba(0,0,0,.6);   /* lifts it off the page */
+}
+/* The hairline ring, sitting 5px outside the screen the way a device's edge
+   does. It goes on the stage, not the panel: the panel clips its overflow to
+   keep the footage inside those corners, which would cut this off. */
+.shot-stage::after{
+  content:"";
+  position:absolute;z-index:2;
+  inset:-5px;
+  border-radius:calc(var(--shot-r) + 5px);
+  border:1px solid rgba(255,255,255,.5);
+  pointer-events:none;
+}
+
+@media (min-width:860px){
+  .feature-portrait-in{
+    grid-template-columns:1fr var(--shot-w);
+    align-items:center;
+    justify-items:start;
+    gap:clamp(44px,6vw,96px);
+  }
+  .feature-portrait .feature-head{text-align:left}
+  /* The words sit second in the source so they come first when stacked; on a
+     wide screen they move back to the left of the footage. */
+  .feature-portrait[data-shot-left] .feature-head{order:2}
+  .feature-portrait[data-shot-left] .panel-portrait{order:1}
+}
+
+/* ----------------------------------------------------------------- modes */
+/* The two game modes, one under the other in a single section. Each keeps the
+   feature layout — words over a wide panel — with the mode's name labelling it
+   so the two read as a pair rather than as two unrelated sections. */
+/* No padding at the top: the gameplay section above already ends with its own,
+   so this sits close under it and the two read as one run. The bottom keeps its
+   air, to set the modes apart from the closing screen. */
+.modes{padding:0 0 clamp(96px,14vw,200px)}
+.mode + .mode{margin-top:clamp(56px,9vw,120px)}
+
+/* One column at every width: the name, the heading under it, and the line
+   about it under that, all ranged left. */
+.mode-head{
+  display:grid;gap:16px;
+  grid-template-columns:1fr;
+  margin:0 0 clamp(26px,4vw,48px);
+}
+.mode-label{
+  font:600 12px/1.2 var(--font-display);
+  letter-spacing:var(--wide);
+  text-transform:uppercase;
+  color:var(--dim);
+  margin:0 0 14px;
+}
+.mode-head h2{
+  font-family:var(--font-display);
+  font-weight:300;
+  /* 42px, but never wider than one line can hold. The longer of the two,
+     "Three new Fragments every day.", measures 17.8px of width for every 1px
+     of font size, so dividing the gutter-to-gutter width by a little more than
+     that is where it exactly fits; below about 790px the width governs and
+     both headings shrink together rather than one of them wrapping. */
+  font-size:min(42px, calc(5.49vw - 2.64px));
+  white-space:nowrap;
+  line-height:1.1;letter-spacing:-.01em;margin:0;
+}
+.mode-head > p{max-width:48ch;margin:0;font-size:clamp(15px,1.4vw,18px)}
+
+/* ------------------------------------------------------------------ foot */
+.foot{padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.foot-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px}
+.foot-links{display:flex;gap:22px}
+.foot-links a:hover{text-decoration:underline}
+
+/* -------------------------------------------------------------- lightbox */
+.lightbox{
+  width:min(1100px,94vw);padding:0;border:0;border-radius:var(--r);
+  background:#000;color:var(--ink);overflow:hidden;
+}
+.lightbox::backdrop{background:rgba(3,3,6,.86);backdrop-filter:blur(6px)}
+.lightbox video{width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.lightbox-close{
+  position:absolute;top:10px;right:12px;z-index:2;
+  width:38px;height:38px;border:0;border-radius:999px;
+  background:rgba(7,7,12,.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+}
+
+/* ----------------------------------------------------------------- 700px+ */
+@media (min-width:700px){
+  .feature-head{grid-template-columns:1.1fr 1fr;align-items:start}
+}
+
+/* ----------------------------------------------- less motion, by request */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}

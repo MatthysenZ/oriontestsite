@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion — a calm word puzzle for iPhone</title>
+<meta name="description" content="Placeholder description. Replace before this page goes anywhere public.">
+<meta name="theme-color" content="#07070c">
+<!-- The latin subsets are needed on every page, so fetch them alongside the
+     stylesheet rather than waiting for the CSS to ask. crossorigin is required
+     on a font preload even from our own origin. -->
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="nav-brand" href="/" aria-label="Orion">
+      <img src="assets/orion-wordmark.png" alt="Orion" height="18" onerror="this.remove()">
+      <span class="nav-brand-text">ORION</span>
+    </a>
+    <a class="btn btn-sm btn-blue" href="https://apps.apple.com/app/apple-store/id6807606521?pt=121878938&amp;ct=website-nav&amp;mt=8">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ======================================================================
+       HERO — full-viewport background video.
+       Drop a file at assets/hero.mp4 and a still frame at assets/hero.jpg.
+       The video is muted and looping: browsers only autoplay on those terms.
+       ====================================================================== -->
+  <section class="stage hero" data-video-section>
+    <video class="stage-video" data-lazy-video
+           poster="assets/hero.jpg"
+           muted loop playsinline preload="none"
+           aria-hidden="true" tabindex="-1">
+      <source data-src="assets/hero.mp4" type="video/mp4">
+    </video>
+
+    <div class="wrap stage-in">
+      <h1 class="hero-title">
+        <img src="assets/journey-wordmark.webp" alt="Orion — Journey I" onerror="this.remove()">
+        <span class="hero-title-text">A word puzzle that<br>becomes a journey.</span>
+      </h1>
+      <p class="hero-sub">A WORD PUZZLE JOURNEY</p>
+      <div class="stage-cta">
+        <a class="store" href="https://apps.apple.com/app/apple-store/id6807606521?pt=121878938&amp;ct=website-home&amp;mt=8">
+          <img src="assets/app-store-badge.svg" alt="Download on the App Store" height="54" onerror="this.remove()">
+          <span class="store-text">Download on the App Store</span>
+        </a>
+      </div>
+      <p class="stage-note dim">Free on iPhone</p>
+    </div>
+  </section>
+
+
+  <!-- ======================================================================
+       GAMEPLAY — words beside a portrait clip. data-shot-left on the section
+       swaps the sides on a wide screen; --shot-ratio takes 9/16 for footage
+       from an older device.
+       ====================================================================== -->
+  <section class="feature feature-portrait" data-video-section>
+    <div class="wrap feature-portrait-in">
+      <div class="feature-head">
+        <img class="feature-txt-badge" src="assets/word-game-txt-badge.svg" alt="Word game"
+             width="520" height="46" loading="lazy">
+        <h2>Familiar puzzles.<br>Unexpected places.</h2>
+        <p class="dim">Orion combines anagrams and crosswords with a carefully crafted visual world. Connect letters, uncover hidden words and fill each interlocking grid.</p>
+        <p class="dim">Calm to settle into. Satisfying to solve.</p>
+        <img class="feature-badge" src="assets/word-game-badge.webp" alt="Word game"
+             width="400" height="214" loading="lazy">
+        <p class="feature-certified">Certified</p>
+      </div>
+      <div class="shot-stage">
+        <!-- a tiny live copy of the clip, blurred large behind the phone -->
+        <canvas class="shot-glow" width="72" height="156" aria-hidden="true"></canvas>
+        <figure class="panel panel-portrait">
+          <video data-lazy-video poster="assets/gameplay.jpg"
+                 muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+            <source data-src="assets/gameplay.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================================================================
+       THE TWO GAME MODES, one under the other in a single section.
+       ====================================================================== -->
+  <section class="modes" data-video-section>
+    <div class="wrap">
+
+      <article class="mode">
+        <div class="mode-head">
+          <div>
+            <p class="mode-label">Journey Mode</p>
+            <h2>24 Dreams, 144 levels</h2>
+          </div>
+          <p class="dim">Each Dream is a world of its own, with six levels to solve, characters to discover, and new places to uncover.</p>
+        </div>
+        <figure class="panel">
+          <video data-lazy-video poster="assets/feature-3.jpg"
+                 muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+            <source data-src="assets/feature-3.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </article>
+
+      <article class="mode">
+        <div class="mode-head">
+          <div>
+            <p class="mode-label">Fragments</p>
+            <h2>A new challenge every day</h2>
+          </div>
+          <p class="dim">Three puzzles. One daily challenge. New for everyone, everywhere, refreshed at 00:00 GMT.</p>
+        </div>
+        <figure class="panel">
+          <video data-lazy-video poster="assets/feature-1.jpg"
+                 muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+            <source data-src="assets/feature-1.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CLOSING CALL TO ACTION
+       ====================================================================== -->
+  <section class="stage closing" id="get" data-video-section>
+    <video class="stage-video" data-lazy-video
+           poster="assets/outro.jpg"
+           muted loop playsinline preload="none"
+           aria-hidden="true" tabindex="-1">
+      <source data-src="assets/outro.mp4" type="video/mp4">
+    </video>
+
+    <div class="wrap stage-in">
+      <h2 class="closing-title">Begin the journey.</h2>
+      <div class="stage-cta">
+        <a class="store" href="https://apps.apple.com/app/apple-store/id6807606521?pt=121878938&amp;ct=website-home&amp;mt=8">
+          <img src="assets/app-store-badge.svg" alt="Download on the App Store" height="54" onerror="this.remove()">
+          <span class="store-text">Download on the App Store</span>
+        </a>
+      </div>
+      <p class="stage-note dim">Free on iPhone</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="dim">&copy; <span id="year">2026</span> Dream Prism</span>
+    <nav class="foot-links">
+      <a href="/help">Help</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/tos">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+
+<!-- Trailer lightbox: the one place a video plays with sound, and only on a tap. -->
+<dialog class="lightbox" id="trailer" aria-label="Trailer">
+  <button class="lightbox-close" type="button" data-close-trailer aria-label="Close">&times;</button>
+  <video id="trailer-video" controls playsinline preload="none" poster="assets/hero.jpg">
+    <source data-src="assets/trailer.mp4" type="video/mp4">
+  </video>
+</dialog>
+
+<script src="js/site.js" defer></script>
+</body>
+</html>

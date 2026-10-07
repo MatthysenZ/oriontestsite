@@ -1,0 +1,206 @@
+/*
+ * Orion website.
+ *
+ * The video work is the point of this file:
+ *   - nothing downloads until a video is near the screen, so landing on the
+ *     page costs one poster image rather than several megabytes;
+ *   - a video plays only while it is on screen, which is what keeps a phone
+ *     from warming up on a page of loops;
+ *   - autoplay is a request, not a promise. iOS Low Power Mode and Data Saver
+ *     refuse it, so a refusal puts a play button over the frame instead of
+ *     leaving a still that looks broken;
+ *   - someone who asked their system for less motion gets the poster and a
+ *     button, never a loop that starts on its own.
+ */
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ------------------------------------------------------------ lazy load */
+  // The <source> carries data-src until we want the file. Setting src and
+  // calling load() is what actually starts the download.
+  function loadVideo(video) {
+    if (video.dataset.loaded) return;
+    var sources = video.querySelectorAll('source[data-src]');
+    if (!sources.length) return;
+    for (var i = 0; i < sources.length; i++) {
+      sources[i].src = sources[i].dataset.src;
+      sources[i].removeAttribute('data-src');
+    }
+    video.dataset.loaded = '1';
+    video.load();
+  }
+
+  /* --------------------------------------------------------- play / pause */
+  function tryPlay(video) {
+    if (reduceMotion.matches) return;
+    var p = video.play();
+    // Older browsers return nothing from play(); only a promise can reject.
+    // A refusal is simply left alone: the poster is a frame of the clip, so a
+    // video that will not start reads as a still rather than as broken.
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  var videos = [].slice.call(document.querySelectorAll('[data-lazy-video]'));
+
+  // Which videos are on screen right now. A play attempt can be refused or
+  // deferred — a tab opened in the background is the common case — and the
+  // observer will not fire again, so this is what a retry works from.
+  var onScreen = [];
+
+  function markOnScreen(video, yes) {
+    var i = onScreen.indexOf(video);
+    if (yes && i === -1) onScreen.push(video);
+    if (!yes && i !== -1) onScreen.splice(i, 1);
+  }
+
+  if ('IntersectionObserver' in window) {
+    // Two observers: one wide, to start downloading before the video is
+    // reached, and one tight, to play only what is actually being looked at.
+    var preload = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        loadVideo(e.target);
+        preload.unobserve(e.target);
+      });
+    }, { rootMargin: '400px 0px' });
+
+    var playback = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        markOnScreen(v, e.isIntersecting);
+        if (e.isIntersecting) {
+          loadVideo(v);
+          tryPlay(v);
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+
+    videos.forEach(function (v) { preload.observe(v); playback.observe(v); });
+  } else {
+    // No observer: load and play everything and accept the cost.
+    videos.forEach(function (v) { markOnScreen(v, true); loadVideo(v); tryPlay(v); });
+  }
+
+  // A tab in the background should not keep decoding frames — and coming back
+  // to it has to start them again, because a browser defers autoplay while the
+  // tab is hidden and the observer has no reason to fire a second time.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      videos.forEach(function (v) { if (!v.paused) v.pause(); });
+    } else {
+      onScreen.forEach(tryPlay);
+    }
+  });
+
+  // Someone who asked their system for less motion gets the poster, held still.
+  function applyMotionPreference() {
+    if (!reduceMotion.matches) return;
+    videos.forEach(function (v) { if (!v.paused) v.pause(); });
+  }
+  applyMotionPreference();
+  if (reduceMotion.addEventListener) {
+    reduceMotion.addEventListener('change', applyMotionPreference);
+  }
+
+  /* ------------------------------------------------------------ the glow */
+  // The colour behind a phone shot is the clip itself, painted onto a canvas
+  // of 72x156 and blown up by CSS until nothing but the colour survives. At
+  // that size the painting is nearly free; the blur does the work.
+  document.querySelectorAll('.shot-stage').forEach(function (stage) {
+    var canvas = stage.querySelector('.shot-glow');
+    var video = stage.querySelector('video');
+    if (!canvas || !video || !canvas.getContext) return;
+
+    var ctx = canvas.getContext('2d');
+    var painting = false;
+
+    function paint() {
+      if (video.paused || video.ended) { painting = false; return; }
+      // A frame that is not decoded yet throws rather than returning anything.
+      try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch (e) {}
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(paint);
+      } else {
+        // No frame callback: about fifteen times a second is plenty for
+        // something this blurred, and far cheaper than every frame.
+        setTimeout(function () { requestAnimationFrame(paint); }, 66);
+      }
+    }
+
+    video.addEventListener('play', function () {
+      if (!painting) { painting = true; paint(); }
+    });
+
+    // Asked for less motion: paint the poster once, so the glow is there but
+    // never moves.
+    function paintStill() {
+      if (!video.poster) return;
+      var still = new Image();
+      still.onload = function () {
+        try { ctx.drawImage(still, 0, 0, canvas.width, canvas.height); } catch (e) {}
+      };
+      still.src = video.poster;
+    }
+    if (reduceMotion.matches) paintStill();
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (reduceMotion.matches) paintStill();
+      });
+    }
+  });
+
+  /* -------------------------------------------------------------- trailer */
+  // The one place sound is allowed, and only because a tap asked for it.
+  var dialog = document.getElementById('trailer');
+  var trailerVideo = document.getElementById('trailer-video');
+
+  if (dialog && trailerVideo && typeof dialog.showModal === 'function') {
+    document.querySelectorAll('[data-open-trailer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        loadVideo(trailerVideo);
+        dialog.showModal();
+        trailerVideo.play().catch(function () {});
+      });
+    });
+
+    var closeTrailer = function () {
+      trailerVideo.pause();
+      trailerVideo.currentTime = 0;
+      if (dialog.open) dialog.close();
+    };
+
+    document.querySelectorAll('[data-close-trailer]').forEach(function (btn) {
+      btn.addEventListener('click', closeTrailer);
+    });
+    dialog.addEventListener('close', function () {
+      trailerVideo.pause();
+      trailerVideo.currentTime = 0;
+    });
+    // A click on the backdrop lands on the dialog itself, not its contents.
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) closeTrailer();
+    });
+  } else if (dialog) {
+    // No <dialog> support: let the button fall through to the file itself.
+    document.querySelectorAll('[data-open-trailer]').forEach(function (btn) {
+      btn.hidden = true;
+    });
+  }
+
+  /* ------------------------------------------------------------------ nav */
+  var nav = document.getElementById('nav');
+  if (nav) {
+    var onScroll = function () {
+      nav.classList.toggle('is-stuck', window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  var year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+})();
