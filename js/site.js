@@ -143,6 +143,52 @@
     reduceMotion.addEventListener('change', applyMotionPreference);
   }
 
+  /* ------------------------------------------------------------------ rail */
+  // A strip that drifts right to left without end. The list is doubled so the
+  // halfway point of the track is an identical frame to the start, which is
+  // what lets the animation loop with no visible jump.
+  document.querySelectorAll('[data-rail]').forEach(function (rail) {
+    var track = rail.querySelector('.rail-track');
+    if (!track) return;
+    var items = [].slice.call(track.children);
+    if (!items.length) return;
+
+    // Time comes from how many pictures there are, so the strip moves at the
+    // same speed whether there are six of them or sixty.
+    var SECONDS_EACH = 5;
+    track.style.setProperty('--rail-time', (items.length * SECONDS_EACH) + 's');
+
+    items.forEach(function (img) {
+      if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      var copy = img.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      track.appendChild(copy);
+    });
+
+    function paused(yes) { track.classList.toggle('is-paused', yes); }
+
+    var onScreen = true;
+    if ('IntersectionObserver' in window) {
+      onScreen = false;
+      paused(true);
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          onScreen = e.isIntersecting;
+          paused(!onScreen || document.hidden || reduceMotion.matches);
+        });
+      }, { threshold: 0 }).observe(rail);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      paused(document.hidden || !onScreen || reduceMotion.matches);
+    });
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        paused(reduceMotion.matches || !onScreen || document.hidden);
+      });
+    }
+  });
+
   /* ------------------------------------------------------------- slideshow */
   // One picture fades into the next behind a stage. It runs only while the
   // section is on screen and the tab is in front: a crossfade nobody is looking

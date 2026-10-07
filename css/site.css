@@ -381,6 +381,54 @@ p{margin:0 0 14px}
   .feature-portrait[data-shot-left] .panel-portrait{order:1}
 }
 
+/* ------------------------------------------------------------------ rail */
+/* A strip of pictures drifting right to left for good. Three fit across the
+   width, so at any moment two are whole with a half coming in and a half
+   going out. The gap rides on each item rather than on the flex container:
+   that makes the doubled track exactly twice one run, so sliding it half its
+   width lands on an identical frame and the loop has no seam. */
+.rail{
+  --rail-gap:14px;
+  /* Three across the strip itself, which runs the full width of the page.
+     That is what puts two whole pictures on screen with a half entering and
+     a half leaving. */
+  --rail-item:calc((100vw - 2 * var(--rail-gap)) / 3);
+  position:relative;
+  overflow:hidden;
+  /* the strip runs the full width of the page, not just the column */
+  width:100vw;
+  margin-left:calc(50% - 50vw);
+}
+.rail-track{
+  display:flex;
+  width:max-content;
+  animation:rail-drift var(--rail-time,90s) linear infinite;
+  will-change:transform;
+}
+.rail-item{
+  flex:0 0 auto;
+  width:var(--rail-item);
+  height:auto;
+  aspect-ratio:720 / 961;
+  object-fit:cover;
+  margin-right:var(--rail-gap);
+  border-radius:clamp(10px,1.2vw,16px);
+  background:var(--panel);
+}
+/* Three across a phone would leave each picture about 115px wide, too small to
+   read. One whole with a half either side suits the width better. */
+@media (max-width:699px){
+  .rail{--rail-item:calc((100vw - 2 * var(--rail-gap)) / 2)}
+}
+
+@keyframes rail-drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
+}
+/* Stopped while it is off screen, in a background tab, or when less motion
+   was asked for. */
+.rail-track.is-paused{animation-play-state:paused}
+
 /* ----------------------------------------------------------------- modes */
 /* The two game modes, one under the other in a single section. Each keeps the
    feature layout — words over a wide panel — with the mode's name labelling it
@@ -449,5 +497,6 @@ p{margin:0 0 14px}
   html{scroll-behavior:auto}
   /* The script stops cycling; this makes the first picture simply stay. */
   .stage-slide{transition:none}
+  .rail-track{animation:none}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
