@@ -137,6 +137,59 @@
     reduceMotion.addEventListener('change', applyMotionPreference);
   }
 
+  /* ------------------------------------------------------------- slideshow */
+  // One picture fades into the next behind a stage. It runs only while the
+  // section is on screen and the tab is in front: a crossfade nobody is looking
+  // at is wasted work, and on a long page this one sits at the very bottom.
+  document.querySelectorAll('[data-slideshow]').forEach(function (box) {
+    var slides = [].slice.call(box.querySelectorAll('.stage-slide'));
+    if (slides.length < 2) return;   // nothing to cross to
+
+    var hold = parseInt(box.dataset.hold, 10) || 2000;
+    var at = Math.max(0, slides.findIndex ? slides.findIndex(function (s) {
+      return s.classList.contains('is-on');
+    }) : 0);
+    var timer = null;
+
+    function step() {
+      slides[at].classList.remove('is-on');
+      at = (at + 1) % slides.length;
+      slides[at].classList.add('is-on');
+    }
+    function start() {
+      if (timer || reduceMotion.matches) return;
+      timer = setInterval(step, hold);
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    var onScreen = true;
+    if ('IntersectionObserver' in window) {
+      onScreen = false;
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          onScreen = e.isIntersecting;
+          if (onScreen && !document.hidden) start(); else stop();
+        });
+      }, { threshold: 0.1 }).observe(box);
+    } else {
+      start();
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else if (onScreen) start();
+    });
+
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (reduceMotion.matches) stop();
+        else if (onScreen && !document.hidden) start();
+      });
+    }
+  });
+
   /* ------------------------------------------------------------ the glow */
   // The colour behind a phone shot is the clip itself, painted onto a canvas
   // of 72x156 and blown up by CSS until nothing but the colour survives. At
