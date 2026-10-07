@@ -230,6 +230,58 @@
     }
   });
 
+  /* ------------------------------------------------------------ the glow */
+  // The colour behind a phone shot is the clip itself, painted onto a canvas
+  // of 72x156 and blown up by CSS until nothing but the colour survives. At
+  // that size the painting is nearly free; the blur does the work.
+  document.querySelectorAll('.shot-stage').forEach(function (stage) {
+    var canvas = stage.querySelector('.shot-glow');
+    var video = stage.querySelector('video');
+    if (!canvas || !video || !canvas.getContext) return;
+
+    var ctx = canvas.getContext('2d');
+    var painting = false;
+
+    function paint() {
+      if (video.paused || video.ended) { painting = false; return; }
+      // A frame that is not decoded yet throws rather than returning anything.
+      try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch (e) {}
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(paint);
+      } else {
+        // No frame callback: about fifteen times a second is plenty for
+        // something this blurred, and far cheaper than every frame.
+        setTimeout(function () { requestAnimationFrame(paint); }, 66);
+      }
+    }
+
+    // The pause clears the flag itself. A paused video presents no frames, so
+    // requestVideoFrameCallback stops calling paint — and paint is the only
+    // other place the flag is cleared. Left to itself it stays true, and the
+    // next play finds a loop it believes is already running.
+    video.addEventListener('pause', function () { painting = false; });
+    video.addEventListener('play', function () {
+      if (!painting) { painting = true; paint(); }
+    });
+
+    // Asked for less motion: paint the poster once, so the glow is there but
+    // never moves.
+    function paintStill() {
+      if (!video.poster) return;
+      var still = new Image();
+      still.onload = function () {
+        try { ctx.drawImage(still, 0, 0, canvas.width, canvas.height); } catch (e) {}
+      };
+      still.src = video.poster;
+    }
+    if (reduceMotion.matches) paintStill();
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (reduceMotion.matches) paintStill();
+      });
+    }
+  });
+
   /* -------------------------------------------------------------- trailer */
   // The one place sound is allowed, and only because a tap asked for it.
   var dialog = document.getElementById('trailer');
