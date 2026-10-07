@@ -32,7 +32,8 @@
 
   <!-- ======================================================================
        HERO — full-viewport background video.
-       Drop a file at assets/hero.mp4 and a still frame at assets/hero.jpg.
+       hero.mp4 is the portrait cut for phones, hero-web.mp4 the landscape one
+       for wider screens; hero.jpg is the still shown before either loads.
        The video is muted and looping: browsers only autoplay on those terms.
        ====================================================================== -->
   <section class="stage hero" data-video-section>
@@ -40,7 +41,8 @@
            poster="assets/hero.jpg"
            muted loop playsinline preload="none"
            aria-hidden="true" tabindex="-1">
-      <source data-src="assets/hero.mp4" type="video/mp4">
+      <!-- portrait footage on a phone, landscape on anything wider -->
+      <source data-src="assets/hero.mp4" data-src-wide="assets/hero-web.mp4" type="video/mp4">
     </video>
 
     <div class="wrap stage-in">
@@ -48,7 +50,7 @@
         <img src="assets/journey-wordmark.webp" alt="Orion — Journey I" onerror="this.remove()">
         <span class="hero-title-text">A word puzzle that<br>becomes a journey.</span>
       </h1>
-      <p class="hero-sub">A WORD PUZZLE JOURNEY</p>
+      <p class="hero-sub">A word puzzle that becomes a journey.</p>
       <div class="stage-cta">
         <a class="store" href="https://apps.apple.com/app/apple-store/id6807606521?pt=121878938&amp;ct=website-home&amp;mt=8">
           <img src="assets/app-store-badge.svg" alt="Download on the App Store" height="54" onerror="this.remove()">

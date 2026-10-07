@@ -80,6 +80,13 @@ p{margin:0 0 14px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .nav-brand{display:inline-flex;align-items:center}
 .nav-brand img{height:18px;width:auto}
+/* Half size on a phone, where the bar is tight and the lockup only has to
+   identify the page rather than carry it. The written fallback comes down with
+   it, so a failed image does not suddenly take more room than the artwork did. */
+@media (max-width:699px){
+  .nav-brand img{height:9px}
+  .nav-brand-text{font-size:11px}
+}
 /* The word only stands in if the lockup fails to load. */
 .nav-brand-text{
   font:600 15px/1 var(--font-display);letter-spacing:var(--wide)}
@@ -109,23 +116,25 @@ p{margin:0 0 14px}
   object-fit:cover;
   pointer-events:none;
 }
-/* The intro hangs its block from the middle of the screen: the LOCKUP sits on
-   the centre line, with the copy and the badge running below it, rather than
-   the block as a whole being centred (which leaves the lockup high). Half the
-   lockup's own height is what the offset is built from, so the two stay in
-   step at every width. object-fit:contain centres the artwork inside that
-   height, so this holds on a phone too, where the lockup is width-bound.
-   Every other stage keeps the two-row split with its content in the lower half. */
+/* The intro and the closing screen both centre their whole block in the middle
+   of the section. The two-row split below is what any other stage would use. */
 .hero{
   --mark-h:clamp(44px,6vw,64px);
   /* The air above the line and below it, one value read by both. */
   --line-air:52px;
   grid-template-rows:1fr;
 }
+.closing{grid-template-rows:1fr}
+.closing .stage-in{grid-row:1;align-self:center}
+
 .hero .stage-in{
   grid-row:1;
-  align-self:start;
-  margin-top:calc(50svh - var(--mark-h) / 2);
+  align-self:center;
+  /* A little below true centre. Type centred by its box tends to sit high to
+     the eye, and the nav above pulls the balance further up; this gives it
+     back. Measured against the screen's height so the nudge keeps its
+     proportion, and applied as a shift so it costs the layout nothing. */
+  translate:0 clamp(14px,4.5svh,44px);
 }
 
 .stage-in{

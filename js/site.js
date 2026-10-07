@@ -20,16 +20,42 @@
   /* ------------------------------------------------------------ lazy load */
   // The <source> carries data-src until we want the file. Setting src and
   // calling load() is what actually starts the download.
+  // Which cut of a two-cut clip this screen gets. Read once, when the first
+  // video loads: swapping on resize would only re-download what is already
+  // playing, and a real device does not change width.
+  var wideScreen = window.matchMedia('(min-width: 700px)').matches;
+
   function loadVideo(video) {
     if (video.dataset.loaded) return;
     var sources = video.querySelectorAll('source[data-src]');
     if (!sources.length) return;
     for (var i = 0; i < sources.length; i++) {
-      sources[i].src = sources[i].dataset.src;
+      // data-src is the narrow cut; data-src-wide, where a clip has one, is
+      // the landscape version for anything bigger than a phone.
+      var wide = sources[i].getAttribute('data-src-wide');
+      sources[i].src = (wideScreen && wide) ? wide : sources[i].dataset.src;
       sources[i].removeAttribute('data-src');
+      sources[i].removeAttribute('data-src-wide');
     }
     video.dataset.loaded = '1';
     video.load();
+  }
+
+  /* ------------------------------------------------- a clip that will not load */
+  // When every <source> fails, the browser clears the poster and leaves the
+  // frame black — so a section whose video is missing loses its still a second
+  // or two after the page settles. Painting the poster onto the element behind
+  // it keeps that still in place, which is what a section with no footage yet
+  // should look like.
+  function fallBackToPoster(video) {
+    var poster = video.getAttribute('poster');
+    var holder = video.closest('.panel, .stage');
+    if (!poster || !holder || holder.dataset.posterShown) return;
+    holder.dataset.posterShown = '1';
+    holder.style.backgroundImage = 'url("' + poster + '")';
+    holder.style.backgroundSize = 'cover';
+    holder.style.backgroundPosition = 'center';
+    video.style.display = 'none';
   }
 
   /* --------------------------------------------------------- play / pause */
@@ -43,6 +69,11 @@
   }
 
   var videos = [].slice.call(document.querySelectorAll('[data-lazy-video]'));
+
+  // Capture, because a <source> that fails fires on itself and does not bubble.
+  videos.forEach(function (v) {
+    v.addEventListener('error', function () { fallBackToPoster(v); }, true);
+  });
 
   // Which videos are on screen right now. A play attempt can be refused or
   // deferred — a tab opened in the background is the common case — and the
