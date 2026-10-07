@@ -154,8 +154,19 @@
     var slides = [].slice.call(box.querySelectorAll('.stage-slide'));
     if (slides.length < 2) return;   // nothing to cross to
 
-    // The files are held back until something actually needs them.
+    // The files are held back until something actually needs them. A picture
+    // that is not there drops out of the rotation rather than showing as a
+    // gap, so the markup can name more than the folder currently holds.
     slides.forEach(function (img) {
+      img.addEventListener('error', function () {
+        var i = slides.indexOf(img);
+        if (i === -1) return;
+        slides.splice(i, 1);
+        img.remove();
+        if (at >= slides.length) at = 0;
+        if (slides.length) slides[at].classList.add('is-on');
+        if (slides.length < 2) stop();        // nothing left to cross to
+      });
       if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
     });
 
