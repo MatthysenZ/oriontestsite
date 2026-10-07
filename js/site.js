@@ -53,10 +53,6 @@
     holder.dataset.fellBack = '1';
     video.style.display = 'none';
 
-    // A stack of pictures waiting behind this video is the better stand-in.
-    var slides = holder.querySelector('[data-slideshow]');
-    if (slides) { slides.hidden = false; startSlideshow(slides); return; }
-
     var poster = video.getAttribute('poster');
     if (!poster) return;
     holder.style.backgroundImage = 'url("' + poster + '")';
@@ -103,6 +99,9 @@
       });
     }, { rootMargin: '400px 0px' });
 
+    // Reaching a clip starts it. Nothing stops it again: these are short silent
+    // loops, and a video paused on the way past is one the viewer finds frozen
+    // when they come back.
     var playback = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var v = e.target;
@@ -110,8 +109,6 @@
         if (e.isIntersecting) {
           loadVideo(v);
           tryPlay(v);
-        } else if (!v.paused) {
-          v.pause();
         }
       });
     }, { threshold: 0.25 });
@@ -122,15 +119,21 @@
     videos.forEach(function (v) { markOnScreen(v, true); loadVideo(v); tryPlay(v); });
   }
 
-  // A tab in the background should not keep decoding frames — and coming back
-  // to it has to start them again, because a browser defers autoplay while the
-  // tab is hidden and the observer has no reason to fire a second time.
+  // A browser stops media of its own accord: coming back from a background tab,
+  // after Low Power Mode, or when the system reclaims a decoder. Starting it
+  // again on its own pause event is what keeps the loops running without a
+  // reload.
+  videos.forEach(function (v) {
+    v.addEventListener('pause', function () {
+      if (reduceMotion.matches || v.ended) return;
+      tryPlay(v);
+    });
+  });
+
+  // Returning to the tab: pick up anything the browser stopped while away.
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      videos.forEach(function (v) { if (!v.paused) v.pause(); });
-    } else {
-      onScreen.forEach(tryPlay);
-    }
+    if (document.hidden) return;
+    videos.forEach(function (v) { if (v.paused && v.dataset.loaded) tryPlay(v); });
   });
 
   // Someone who asked their system for less motion gets the poster, held still.
@@ -185,128 +188,6 @@
     if (reduceMotion.addEventListener) {
       reduceMotion.addEventListener('change', function () {
         paused(reduceMotion.matches || !onScreen || document.hidden);
-      });
-    }
-  });
-
-  /* ------------------------------------------------------------- slideshow */
-  // One picture fades into the next behind a stage. It runs only while the
-  // section is on screen and the tab is in front: a crossfade nobody is looking
-  // at is wasted work, and on a long page this one sits at the very bottom.
-  function startSlideshow(box) {
-    if (box.dataset.running) return;
-    box.dataset.running = '1';
-
-    var slides = [].slice.call(box.querySelectorAll('.stage-slide'));
-    if (slides.length < 2) return;   // nothing to cross to
-
-    // The files are held back until something actually needs them. A picture
-    // that is not there drops out of the rotation rather than showing as a
-    // gap, so the markup can name more than the folder currently holds.
-    slides.forEach(function (img) {
-      img.addEventListener('error', function () {
-        var i = slides.indexOf(img);
-        if (i === -1) return;
-        slides.splice(i, 1);
-        img.remove();
-        if (at >= slides.length) at = 0;
-        if (slides.length) slides[at].classList.add('is-on');
-        if (slides.length < 2) stop();        // nothing left to cross to
-      });
-      if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
-    });
-
-    var hold = parseInt(box.dataset.hold, 10) || 2000;
-    var at = Math.max(0, slides.findIndex ? slides.findIndex(function (s) {
-      return s.classList.contains('is-on');
-    }) : 0);
-    var timer = null;
-
-    function step() {
-      slides[at].classList.remove('is-on');
-      at = (at + 1) % slides.length;
-      slides[at].classList.add('is-on');
-    }
-    function start() {
-      if (timer || reduceMotion.matches) return;
-      timer = setInterval(step, hold);
-    }
-    function stop() {
-      if (timer) { clearInterval(timer); timer = null; }
-    }
-
-    var onScreen = true;
-    if ('IntersectionObserver' in window) {
-      onScreen = false;
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          onScreen = e.isIntersecting;
-          if (onScreen && !document.hidden) start(); else stop();
-        });
-      }, { threshold: 0.1 }).observe(box);
-    } else {
-      start();
-    }
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop();
-      else if (onScreen) start();
-    });
-
-    if (reduceMotion.addEventListener) {
-      reduceMotion.addEventListener('change', function () {
-        if (reduceMotion.matches) stop();
-        else if (onScreen && !document.hidden) start();
-      });
-    }
-  }
-
-  // A stack that is not standing in for a video runs from the start.
-  document.querySelectorAll('[data-slideshow]:not([hidden])').forEach(startSlideshow);
-
-  /* ------------------------------------------------------------ the glow */
-  // The colour behind a phone shot is the clip itself, painted onto a canvas
-  // of 72x156 and blown up by CSS until nothing but the colour survives. At
-  // that size the painting is nearly free; the blur does the work.
-  document.querySelectorAll('.shot-stage').forEach(function (stage) {
-    var canvas = stage.querySelector('.shot-glow');
-    var video = stage.querySelector('video');
-    if (!canvas || !video || !canvas.getContext) return;
-
-    var ctx = canvas.getContext('2d');
-    var painting = false;
-
-    function paint() {
-      if (video.paused || video.ended) { painting = false; return; }
-      // A frame that is not decoded yet throws rather than returning anything.
-      try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch (e) {}
-      if (video.requestVideoFrameCallback) {
-        video.requestVideoFrameCallback(paint);
-      } else {
-        // No frame callback: about fifteen times a second is plenty for
-        // something this blurred, and far cheaper than every frame.
-        setTimeout(function () { requestAnimationFrame(paint); }, 66);
-      }
-    }
-
-    video.addEventListener('play', function () {
-      if (!painting) { painting = true; paint(); }
-    });
-
-    // Asked for less motion: paint the poster once, so the glow is there but
-    // never moves.
-    function paintStill() {
-      if (!video.poster) return;
-      var still = new Image();
-      still.onload = function () {
-        try { ctx.drawImage(still, 0, 0, canvas.width, canvas.height); } catch (e) {}
-      };
-      still.src = video.poster;
-    }
-    if (reduceMotion.matches) paintStill();
-    if (reduceMotion.addEventListener) {
-      reduceMotion.addEventListener('change', function () {
-        if (reduceMotion.matches) paintStill();
       });
     }
   });

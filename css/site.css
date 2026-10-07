@@ -110,20 +110,6 @@ p{margin:0 0 14px}
   isolation:isolate;
   text-align:center;
 }
-/* A stack of pictures in the same place, one visible at a time. They sit where
-   the video sits, so a stage can take either. Only opacity animates, which the
-   compositor can do without touching layout. */
-.stage-slides{position:absolute;inset:0;z-index:-2}
-.stage-slide{
-  --slide-fade:1200ms;
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  object-fit:cover;
-  opacity:0;
-  transition:opacity var(--slide-fade) ease-in-out;
-}
-.stage-slide.is-on{opacity:1}
-
 .stage-video{
   position:absolute;inset:0;z-index:-2;
   width:100%;height:100%;
@@ -495,8 +481,6 @@ p{margin:0 0 14px}
 /* ----------------------------------------------- less motion, by request */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  /* The script stops cycling; this makes the first picture simply stay. */
-  .stage-slide{transition:none}
   .rail-track{animation:none}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }

@@ -160,22 +160,11 @@
        ====================================================================== -->
   <section class="stage closing" id="get" data-video-section>
     <video class="stage-video" data-lazy-video
-           poster="assets/outro.jpg"
+           poster="assets/outro.png"
            muted loop playsinline preload="none"
            aria-hidden="true" tabindex="-1">
       <source data-src="assets/outro.mp4" type="video/mp4">
     </video>
-
-    <!-- Stands in only if the video above cannot play. One picture fades into
-         the next; add or remove images by adding or removing lines, as the
-         script counts whatever it finds. The files are held in data-src so a
-         fallback nobody sees costs nothing to download. data-hold is how long
-         each picture stays; --slide-fade in the stylesheet is the fade. -->
-    <div class="stage-slides" data-slideshow data-hold="2000" hidden aria-hidden="true">
-      <img class="stage-slide is-on" data-src="assets/outro-1.png" alt="">
-      <img class="stage-slide" data-src="assets/outro-2.png" alt="">
-      <img class="stage-slide" data-src="assets/outro-3.png" alt="">
-    </div>
 
     <div class="wrap stage-in">
       <h2 class="closing-title">Begin the journey.</h2>
