@@ -460,21 +460,33 @@ p{margin:0 0 14px}
   font-size:14px;
 }
 
-/* The handle, then the places it is on, reading as one sentence. */
-.foot-social{
-  display:flex;flex-wrap:wrap;align-items:baseline;
-  gap:8px 14px;
-  margin:0 0 22px;
+/* The notices on the left, where reading starts; the links ranged right
+   against them. One column on a narrow screen, both ranged left, because
+   right-aligned text on a phone reads as a mistake. */
+.foot-in{
+  display:flex;flex-wrap:wrap;
+  gap:28px 48px;
+  align-items:flex-start;
+  justify-content:space-between;
 }
-.foot-handle{letter-spacing:.01em}
+.foot-nav{text-align:left}
+
+.foot-social{margin:0 0 14px}
 .foot-social ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none}
 .foot-social a,.foot-links a{text-decoration:none}
 .foot-social a:hover,.foot-links a:hover{text-decoration:underline}
 
-.foot-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 30px}
+.foot-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0}
+
+@media (min-width:760px){
+  /* Pushed right only once there are two columns; stacked, it ranges left
+     with everything else. */
+  .foot-nav{margin-left:auto;text-align:right}
+  .foot-social ul,.foot-links{justify-content:flex-end}
+}
 
 /* Set small and quiet: required wording, not something to read first. */
-.foot-legal{font-size:12.5px;line-height:1.6;max-width:72ch}
+.foot-legal{font-size:12.5px;line-height:1.6;max-width:62ch;flex:1 1 320px}
 .foot-legal p{margin:0 0 8px}
 .foot-legal p:last-child{margin:0}
 
