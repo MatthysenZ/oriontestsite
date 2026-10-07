@@ -454,10 +454,29 @@ p{margin:0 0 14px}
 .mode-head > p{max-width:48ch;margin:0;font-size:clamp(15px,1.4vw,18px)}
 
 /* ------------------------------------------------------------------ foot */
-.foot{padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.foot-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px}
-.foot-links{display:flex;gap:22px}
-.foot-links a:hover{text-decoration:underline}
+.foot{
+  padding:clamp(48px,7vw,80px) 0 calc(clamp(40px,5vw,56px) + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+  font-size:14px;
+}
+
+/* The handle, then the places it is on, reading as one sentence. */
+.foot-social{
+  display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:8px 14px;
+  margin:0 0 22px;
+}
+.foot-handle{letter-spacing:.01em}
+.foot-social ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none}
+.foot-social a,.foot-links a{text-decoration:none}
+.foot-social a:hover,.foot-links a:hover{text-decoration:underline}
+
+.foot-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 30px}
+
+/* Set small and quiet: required wording, not something to read first. */
+.foot-legal{font-size:12.5px;line-height:1.6;max-width:72ch}
+.foot-legal p{margin:0 0 8px}
+.foot-legal p:last-child{margin:0}
 
 /* -------------------------------------------------------------- lightbox */
 .lightbox{
