@@ -50,6 +50,34 @@
   function fallBackToPoster(video) {
     var holder = video.closest('.panel, .stage');
     if (!holder || holder.dataset.fellBack) return;
+
+    // A browser drops a clip for reasons that pass: it runs out of decoders
+    // while several play at once, or reclaims one under load. Hiding the video
+    // the first time strands the section on its poster for good, so it gets a
+    // couple of goes first.
+    //
+    // One failure arrives as several events — the <source> reports it and the
+    // element does too — so attempts are counted by the clock rather than by
+    // event. Anything within a few seconds of the last try is the same failure
+    // still being announced, not a fresh one.
+    var src = video.querySelector('source');
+    var tries = +(video.dataset.tries || 0);
+    var since = Date.now() - +(video.dataset.triedAt || 0);
+
+    if (src && src.src && tries < 2) {
+      if (since < 5000) return;        // the same failure, already being retried
+      video.dataset.tries = String(tries + 1);
+      video.dataset.triedAt = String(Date.now());
+      setTimeout(function () {
+        video.load();
+        video.addEventListener('canplay', function once() {
+          video.removeEventListener('canplay', once);
+          tryPlay(video);
+        });
+      }, 400);
+      return;
+    }
+
     holder.dataset.fellBack = '1';
     video.style.display = 'none';
 
@@ -99,16 +127,22 @@
       });
     }, { rootMargin: '400px 0px' });
 
-    // Reaching a clip starts it. Nothing stops it again: these are short silent
-    // loops, and a video paused on the way past is one the viewer finds frozen
-    // when they come back.
+    // A clip runs while it is on screen and rests when it is not. Resting is
+    // what matters: a browser allows only so many videos to decode at once,
+    // and five of them running for ever is what makes one drop out. Coming
+    // back to it starts it again, every time, which is the part that was
+    // missing before.
     var playback = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var v = e.target;
         markOnScreen(v, e.isIntersecting);
         if (e.isIntersecting) {
+          delete v.dataset.parked;
           loadVideo(v);
           tryPlay(v);
+        } else if (!v.paused) {
+          v.dataset.parked = '1';   // tells the pause handler this one is ours
+          v.pause();
         }
       });
     }, { threshold: 0.25 });
@@ -125,7 +159,11 @@
   // reload.
   videos.forEach(function (v) {
     v.addEventListener('pause', function () {
-      if (reduceMotion.matches || v.ended) return;
+      // Ours, or asked for: leave it alone. Anything else stopped this clip
+      // while it was in view — a background tab, Low Power Mode, a decoder
+      // taken back — and starting it again here is what saves a reload.
+      if (v.dataset.parked || reduceMotion.matches || v.ended) return;
+      if (onScreen.indexOf(v) === -1) return;
       tryPlay(v);
     });
   });
@@ -133,7 +171,7 @@
   // Returning to the tab: pick up anything the browser stopped while away.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
-    videos.forEach(function (v) { if (v.paused && v.dataset.loaded) tryPlay(v); });
+    onScreen.forEach(function (v) { if (v.paused) tryPlay(v); });
   });
 
   // Someone who asked their system for less motion gets the poster, held still.
