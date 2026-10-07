@@ -84,8 +84,8 @@ p{margin:0 0 14px}
    identify the page rather than carry it. The written fallback comes down with
    it, so a failed image does not suddenly take more room than the artwork did. */
 @media (max-width:699px){
-  .nav-brand img{height:9px}
-  .nav-brand-text{font-size:11px}
+  .nav-brand img{height:13px}
+  .nav-brand-text{font-size:12px}
 }
 /* The word only stands in if the lockup fails to load. */
 .nav-brand-text{
@@ -468,13 +468,13 @@ p{margin:0 0 14px}
   margin:0 0 clamp(14px,2vw,22px);
 }
 .mode-label:has(img) .mode-label-text{display:none}
-.mode-label img{width:auto;max-width:100%;height:auto}
 
-/* The two marks are not a matched pair — one is a wide single-line lockup, the
-   other a stacked composition inside circles — so they are sized apart to
-   carry the same weight rather than to share a height. */
-.mode-label-journey img{height:clamp(44px,5.2vw,60px)}
-.mode-label-fragments img{height:clamp(92px,10.8vw,132px)}
+/* The two marks run to the same width and let their heights follow. They are
+   very different shapes — one a single line at 11:1, the other a stacked mark
+   at 1.7:1 — so a shared height would leave one of them tiny. A shared width
+   is what makes them read as a pair. */
+.mode-label{--mark-w:clamp(160px,24vw,230px)}
+.mode-label img{width:var(--mark-w);max-width:100%;height:auto}
 .mode-head h2{
   font-family:var(--font-display);
   font-weight:300;
