@@ -2,7 +2,7 @@
 
 A static page: plain HTML, CSS and a little JavaScript. No framework, no build
 step, nothing loaded from other websites. Open `index.html` in a browser, or
-serve the folder, and it runs.
+serve the folder, and it runs. 
 
 Structure follows a video-led landing page: a full-screen hero video, feature
 sections that each pair a heading with a media panel, a tile grid, quotes, and
